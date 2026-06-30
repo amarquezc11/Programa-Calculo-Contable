@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Asistente Financiero Interactivo</title>
+    <!-- Ícono de la pestaña (favicon) -->
+    <link rel="icon" href="./icon/calcular.ico" type="image/x-icon">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #4F46E5;
+            --primary-hover: #4338CA;
+            --bg-color: #0F172A;
+            --card-bg: rgba(30, 41, 59, 0.7);
+            --text-main: #F8FAFC;
+            --text-muted: #94A3B8;
+            --accent: #38BDF8;
+            --success: #10B981;
+            --border: rgba(255, 255, 255, 0.1);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background-image: radial-gradient(circle at top right, #1e1b4b, transparent 40%),
+                              radial-gradient(circle at bottom left, #082f49, transparent 40%);
+            background-attachment: fixed;
+        }
+
+        .container {
+            width: 95%;
+            max-width: 1000px;
+            background: var(--card-bg);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            padding: 40px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            transition: all 0.4s ease;
+        }
+
+        h1, h2, h3 {
+            text-align: center;
+            margin-bottom: 20px;
+            font-weight: 800;
+            color: var(--text-main);
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            background: linear-gradient(to right, #818cf8, #38bdf8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .step-indicator {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 30px;
+            position: relative;
+        }
+
+        .step-indicator::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: var(--border);
+            z-index: 1;
+        }
+
+        .step-dot {
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            background: var(--bg-color);
+            border: 2px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            z-index: 2;
+            transition: all 0.3s;
+        }
+
+        .step-dot.active {
+            background: var(--primary);
+            border-color: var(--primary);
+            box-shadow: 0 0 15px var(--primary);
+        }
+
+        .step-dot.completed {
+            background: var(--success);
+            border-color: var(--success);
+            color: white;
+        }
+
+        .step {
+            display: none;
+            animation: fadeIn 0.5s;
+        }
+
+        .step.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .guide-box {
+            background: rgba(56, 189, 248, 0.1);
+            border-left: 4px solid var(--accent);
+            padding: 15px 20px;
+            border-radius: 0 8px 8px 0;
+            margin-bottom: 25px;
+            font-size: 0.95rem;
+            line-height: 1.5;
+            color: #bae6fd;
+        }
+
+        .guide-box strong {
+            color: var(--accent);
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 14px 16px;
+            background: rgba(0, 0, 0, 0.2);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            color: var(--text-main);
+            font-size: 1rem;
+            outline: none;
+            transition: border-color 0.3s, box-shadow 0.3s;
+        }
+
+        .input-group input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.2);
+        }
+        
+        .year-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+        }
+
+        .buttons {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+        }
+
+        button {
+            padding: 14px 28px;
+            border: none;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        button.btn-prev {
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--text-main);
+        }
+
+        button.btn-prev:hover {
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        button.btn-next {
+            background: var(--primary);
+            color: white;
+            box-shadow: 0 4px 14px rgba(79, 70, 229, 0.4);
+        }
+
+        button.btn-next:hover {
+            background: var(--primary-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(79, 70, 229, 0.6);
+        }
+
+        /* Tables for Results */
+        .results-container {
+            margin-top: 20px;
+        }
+
+        .report-section {
+            margin-bottom: 40px;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 16px;
+            padding: 20px;
+            border: 1px solid var(--border);
+            overflow-x: auto;
+        }
+
+        .report-section h3 {
+            color: var(--accent);
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+        }
+
+        th, td {
+            padding: 12px 15px;
+            text-align: right;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            white-space: nowrap;
+        }
+
+        th:first-child, td:first-child {
+            text-align: left;
+            font-weight: 600;
+        }
+
+        th {
+            color: var(--text-muted);
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.8rem;
+            letter-spacing: 0.05em;
+        }
+
+        .row-total td {
+            font-weight: 800;
+            color: var(--success);
+            border-top: 2px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .row-subtotal td {
+            font-weight: 600;
+            color: #bae6fd;
+        }
+
+        @media (max-width: 768px) {
+            .container { padding: 20px; width: 95%; }
+            th, td { padding: 8px 5px; font-size: 0.8rem; }
+            h1 { font-size: 1.8rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        
+        <!-- Paginator -->
+        <div class="step-indicator" id="stepIndicator">
+            <div class="step-dot active" id="dot-1">1</div>
+            <div class="step-dot" id="dot-2">2</div>
+            <div class="step-dot" id="dot-3">3</div>
+            <div class="step-dot" id="dot-4">4</div>
+            <div class="step-dot" id="dot-5">✓</div>
+        </div>
+
+        <!-- STEP 1: Bienvenida e Inversión -->
+        <div class="step active" id="step-1">
+            <h1>Configuración Inicial</h1>
+            
+            <div class="guide-box">
+                <strong>Modo Guía de Origen:</strong> Para llenar esta sección, busca en tu <strong>Estudio Económico</strong> los detalles de tu inversión inicial requerida antes de arrancar.
+            </div>
+
+            <div class="input-group">
+                <label>Nombre de tu Empresa / Proyecto</label>
+                <input type="text" id="companyName" placeholder="Ej. TechCorp Solutions" value="Mi Empresa">
+            </div>
+
+            <div class="input-group">
+                <label>Activos Fijos (Maquinaria, equipos, mobiliario) ($)</label>
+                <input type="number" id="activosFijos" placeholder="0" value="10000">
+            </div>
+
+            <div class="input-group">
+                <label>Activos Intangibles (Licencias, software, patentes) ($)</label>
+                <input type="number" id="activosIntangibles" placeholder="0" value="2000">
+            </div>
+
+            <div class="input-group">
+                <label>Capital de Trabajo (Efectivo inicial para operar) ($)</label>
+                <input type="number" id="capitalTrabajo" placeholder="0" value="5000">
+            </div>
+
+            <div class="buttons" style="justify-content: flex-end;">
+                <button class="btn-next" onclick="nextStep(1)">Siguiente Paso</button>
+            </div>
+        </div>
+
+        <!-- STEP 2: Ventas -->
+        <div class="step" id="step-2">
+            <h1>Proyección de Ventas (5 Años)</h1>
+            
+            <div class="guide-box">
+                <strong>Modo Guía de Origen:</strong> Busca los datos de <strong>demanda estimada y precio de venta</strong> en tu <strong>Estudio de Mercado</strong> para proyectar tus ingresos.
+            </div>
+
+            <div class="year-grid">
+                <div class="input-group">
+                    <label>Ventas Año 1 ($)</label>
+                    <input type="number" id="ventas_1" placeholder="0" value="50000">
+                </div>
+                <div class="input-group">
+                    <label>Ventas Año 2 ($)</label>
+                    <input type="number" id="ventas_2" placeholder="0" value="60000">
+                </div>
+                <div class="input-group">
+                    <label>Ventas Año 3 ($)</label>
+                    <input type="number" id="ventas_3" placeholder="0" value="75000">
+                </div>
+                <div class="input-group">
+                    <label>Ventas Año 4 ($)</label>
+                    <input type="number" id="ventas_4" placeholder="0" value="90000">
+                </div>
+                <div class="input-group">
+                    <label>Ventas Año 5 ($)</label>
+                    <input type="number" id="ventas_5" placeholder="0" value="110000">
+                </div>
+            </div>
+
+            <div class="buttons">
+                <button class="btn-prev" onclick="prevStep(2)">Atrás</button>
+                <button class="btn-next" onclick="nextStep(2)">Siguiente Paso</button>
+            </div>
+        </div>
+
+        <!-- STEP 3: Costos de Venta -->
+        <div class="step" id="step-3">
+            <h1>Costos Directos / Costos de Ventas</h1>
+            
+            <div class="guide-box">
+                <strong>Modo Guía de Origen:</strong> Extrae estos datos de los <strong>presupuestos de compras e insumos directos</strong> detallados en tu <strong>Estudio Técnico</strong>. Es lo que te cuesta producir tu producto/servicio.
+            </div>
+
+            <div class="year-grid">
+                <div class="input-group">
+                    <label>Costo Ventas Año 1 ($)</label>
+                    <input type="number" id="costos_1" placeholder="0" value="20000">
+                </div>
+                <div class="input-group">
+                    <label>Costo Ventas Año 2 ($)</label>
+                    <input type="number" id="costos_2" placeholder="0" value="23000">
+                </div>
+                <div class="input-group">
+                    <label>Costo Ventas Año 3 ($)</label>
+                    <input type="number" id="costos_3" placeholder="0" value="28000">
+                </div>
+                <div class="input-group">
+                    <label>Costo Ventas Año 4 ($)</label>
+                    <input type="number" id="costos_4" placeholder="0" value="33000">
+                </div>
+                <div class="input-group">
+                    <label>Costo Ventas Año 5 ($)</label>
+                    <input type="number" id="costos_5" placeholder="0" value="40000">
+                </div>
+            </div>
+
+            <div class="buttons">
+                <button class="btn-prev" onclick="prevStep(3)">Atrás</button>
+                <button class="btn-next" onclick="nextStep(3)">Siguiente Paso</button>
+            </div>
+        </div>
+
+        <!-- STEP 4: Gastos Operativos -->
+        <div class="step" id="step-4">
+            <h1>Gastos Operativos (Admin y Ventas)</h1>
+            
+            <div class="guide-box">
+                <strong>Modo Guía de Origen:</strong> Busca los presupuestos de <strong>servicios, alquileres y nóminas administrativas</strong> en tu <strong>Estudio Organizacional y Técnico</strong>.
+            </div>
+
+            <div class="year-grid">
+                <div class="input-group">
+                    <label>Gastos Op. Año 1 ($)</label>
+                    <input type="number" id="gastos_1" placeholder="0" value="15000">
+                </div>
+                <div class="input-group">
+                    <label>Gastos Op. Año 2 ($)</label>
+                    <input type="number" id="gastos_2" placeholder="0" value="16000">
+                </div>
+                <div class="input-group">
+                    <label>Gastos Op. Año 3 ($)</label>
+                    <input type="number" id="gastos_3" placeholder="0" value="17500">
+                </div>
+                <div class="input-group">
+                    <label>Gastos Op. Año 4 ($)</label>
+                    <input type="number" id="gastos_4" placeholder="0" value="18000">
+                </div>
+                <div class="input-group">
+                    <label>Gastos Op. Año 5 ($)</label>
+                    <input type="number" id="gastos_5" placeholder="0" value="20000">
+                </div>
+            </div>
+
+            <div class="input-group" style="margin-top: 20px; max-width: 300px;">
+                <label>Tasa de Impuestos (%)</label>
+                <input type="number" id="impuestos" placeholder="Ej. 30" value="30">
+            </div>
+
+            <div class="buttons">
+                <button class="btn-prev" onclick="prevStep(4)">Atrás</button>
+                <button class="btn-next" onclick="generateReports()">Generar Estados Financieros</button>
+            </div>
+        </div>
+
+        <!-- STEP 5: Resultados Profesionales -->
+        <div class="step" id="step-5">
+            <h1 id="reportTitle">Estados Financieros Proforma</h1>
+            <p style="text-align: center; color: var(--text-muted); margin-bottom: 30px;">Proyección a 5 Años</p>
+
+            <div class="results-container" id="resultsContainer">
+                <!-- Se llenará dinámicamente con JS -->
+            </div>
+
+            <div class="buttons" style="justify-content: center; margin-top: 40px;">
+                <button class="btn-prev" onclick="location.reload()">Empezar de Nuevo</button>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // Navegación del cuestionario
+        function nextStep(current) {
+            document.getElementById(`step-${current}`).classList.remove('active');
+            document.getElementById(`step-${current + 1}`).classList.add('active');
+            
+            document.getElementById(`dot-${current}`).classList.remove('active');
+            document.getElementById(`dot-${current}`).classList.add('completed');
+            document.getElementById(`dot-${current + 1}`).classList.add('active');
+        }
+
+        function prevStep(current) {
+            document.getElementById(`step-${current}`).classList.remove('active');
+            document.getElementById(`step-${current - 1}`).classList.add('active');
+            
+            document.getElementById(`dot-${current}`).classList.remove('active');
+            document.getElementById(`dot-${current - 1}`).classList.add('active');
+            document.getElementById(`dot-${current - 1}`).classList.remove('completed');
+        }
+
+        // Utilidad para formatear moneda
+        const formatMoney = (amount) => {
+            return new Intl.NumberFormat('es-US', { style: 'currency', currency: 'USD' }).format(amount);
+        };
+
+        // Motor Financiero Principal
+        function generateReports() {
+            // Ir al paso final visualmente
+            nextStep(4);
+            
+            // 1. Recolección de Datos Base
+            const companyName = document.getElementById('companyName').value || "Empresa Sin Nombre";
+            document.getElementById('reportTitle').innerText = `Estados Financieros: ${companyName}`;
+
+            const activosFijos = parseFloat(document.getElementById('activosFijos').value) || 0;
+            const activosIntangibles = parseFloat(document.getElementById('activosIntangibles').value) || 0;
+            const capitalTrabajo = parseFloat(document.getElementById('capitalTrabajo').value) || 0;
+            const taxRate = (parseFloat(document.getElementById('impuestos').value) || 0) / 100;
+
+            const capitalSocial = activosFijos + activosIntangibles + capitalTrabajo;
+
+            // Arrays para almacenar los 5 años
+            let ventas = [], costos = [], gastos = [];
+            for (let i = 1; i <= 5; i++) {
+                ventas.push(parseFloat(document.getElementById(`ventas_${i}`).value) || 0);
+                costos.push(parseFloat(document.getElementById(`costos_${i}`).value) || 0);
+                gastos.push(parseFloat(document.getElementById(`gastos_${i}`).value) || 0);
+            }
+
+            // 2. Cálculos del Estado de Resultados
+            let utilidadBruta = [], utilidadOperativa = [], impuestosMonto = [], utilidadNeta = [];
+            
+            for (let i = 0; i < 5; i++) {
+                let uBruta = ventas[i] - costos[i];
+                let uOperativa = uBruta - gastos[i];
+                let impuesto = uOperativa > 0 ? uOperativa * taxRate : 0;
+                let uNeta = uOperativa - impuesto;
+
+                utilidadBruta.push(uBruta);
+                utilidadOperativa.push(uOperativa);
+                impuestosMonto.push(impuesto);
+                utilidadNeta.push(uNeta);
+            }
+
+            // 3. Cálculos del Flujo de Caja
+            // El año 0 el flujo inicial es el Capital de Trabajo
+            let flujoEfectivo = [];
+            let saldoEfectivoActual = capitalTrabajo;
+
+            for (let i = 0; i < 5; i++) {
+                // Sumamos la utilidad neta (asumiendo que toda utilidad se convierte en caja para este modelo básico)
+                // y el saldo anterior. (Nota: en un modelo con depreciación, se sumaría la depreciación aquí).
+                saldoEfectivoActual += utilidadNeta[i];
+                flujoEfectivo.push(saldoEfectivoActual);
+            }
+
+            // 4. Cálculos del Balance General
+            let activosTotales = [], pasivosTotales = [], capitalTotal = [], utilidadesRetenidas = [];
+            let utilidadAcumulada = 0;
+
+            for (let i = 0; i < 5; i++) {
+                // Activos = Caja (Flujo Efectivo Final) + Activos Fijos e Intangibles (se mantienen sin depreciación para cuadrar simple)
+                let totalActivo = flujoEfectivo[i] + activosFijos + activosIntangibles;
+                activosTotales.push(totalActivo);
+
+                // Pasivos = 0 para este ejercicio básico
+                pasivosTotales.push(0);
+
+                // Capital = Capital Social Inicial + Utilidades Retenidas (Acumuladas)
+                utilidadAcumulada += utilidadNeta[i];
+                utilidadesRetenidas.push(utilidadAcumulada);
+                
+                let totalCapital = capitalSocial + utilidadAcumulada;
+                capitalTotal.push(totalCapital);
+            }
+
+            // 5. Renderizado en HTML
+            const container = document.getElementById('resultsContainer');
+            container.innerHTML = ''; // Limpiar resultados anteriores
+
+            // --- HTML ESTADO DE RESULTADOS ---
+            let htmlResultados = `
+            <div class="report-section">
+                <h3>Estado de Resultados Proyectado</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Concepto</th>
+                            <th>Año 1</th><th>Año 2</th><th>Año 3</th><th>Año 4</th><th>Año 5</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>Ventas</td>${ventas.map(v => `<td>${formatMoney(v)}</td>`).join('')}</tr>
+                        <tr><td>(-) Costo de Ventas</td>${costos.map(c => `<td>${formatMoney(c)}</td>`).join('')}</tr>
+                        <tr class="row-subtotal"><td>= Utilidad Bruta</td>${utilidadBruta.map(u => `<td>${formatMoney(u)}</td>`).join('')}</tr>
+                        <tr><td>(-) Gastos Operativos</td>${gastos.map(g => `<td>${formatMoney(g)}</td>`).join('')}</tr>
+                        <tr class="row-subtotal"><td>= Utilidad Operativa</td>${utilidadOperativa.map(u => `<td>${formatMoney(u)}</td>`).join('')}</tr>
+                        <tr><td>(-) Impuestos (${taxRate*100}%)</td>${impuestosMonto.map(i => `<td>${formatMoney(i)}</td>`).join('')}</tr>
+                        <tr class="row-total"><td>= Utilidad Neta</td>${utilidadNeta.map(u => `<td>${formatMoney(u)}</td>`).join('')}</tr>
+                    </tbody>
+                </table>
+            </div>`;
+
+            // --- HTML FLUJO DE CAJA ---
+            // Año 0 (Saldo Inicial)
+            let htmlFlujo = `
+            <div class="report-section">
+                <h3>Flujo de Caja Proyectado</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Concepto</th>
+                            <th>Año 0</th><th>Año 1</th><th>Año 2</th><th>Año 3</th><th>Año 4</th><th>Año 5</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Saldo Inicial (Cap. Trabajo)</td>
+                            <td>${formatMoney(capitalTrabajo)}</td>
+                            <td>${formatMoney(capitalTrabajo)}</td>
+                            <td>${formatMoney(flujoEfectivo[0])}</td>
+                            <td>${formatMoney(flujoEfectivo[1])}</td>
+                            <td>${formatMoney(flujoEfectivo[2])}</td>
+                            <td>${formatMoney(flujoEfectivo[3])}</td>
+                        </tr>
+                        <tr>
+                            <td>(+) Entradas (Utilidad Neta)</td>
+                            <td>-</td>
+                            ${utilidadNeta.map(u => `<td>${formatMoney(u)}</td>`).join('')}
+                        </tr>
+                        <tr class="row-total">
+                            <td>= Saldo Final de Efectivo</td>
+                            <td>${formatMoney(capitalTrabajo)}</td>
+                            ${flujoEfectivo.map(f => `<td>${formatMoney(f)}</td>`).join('')}
+                        </tr>
+                    </tbody>
+                </table>
+            </div>`;
+
+            // --- HTML BALANCE GENERAL ---
+            let htmlBalance = `
+            <div class="report-section">
+                <h3>Balance General Proyectado</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Concepto</th>
+                            <th>Año 0</th><th>Año 1</th><th>Año 2</th><th>Año 3</th><th>Año 4</th><th>Año 5</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr><td colspan="7" style="text-align:left; color:#38BDF8; font-weight:800;">ACTIVOS</td></tr>
+                        <tr>
+                            <td>Efectivo y Equivalentes</td>
+                            <td>${formatMoney(capitalTrabajo)}</td>
+                            ${flujoEfectivo.map(f => `<td>${formatMoney(f)}</td>`).join('')}
+                        </tr>
+                        <tr>
+                            <td>Activos Fijos e Intangibles</td>
+                            <td>${formatMoney(activosFijos + activosIntangibles)}</td>
+                            ${flujoEfectivo.map(() => `<td>${formatMoney(activosFijos + activosIntangibles)}</td>`).join('')}
+                        </tr>
+                        <tr class="row-total">
+                            <td>TOTAL ACTIVOS</td>
+                            <td>${formatMoney(capitalTrabajo + activosFijos + activosIntangibles)}</td>
+                            ${activosTotales.map(a => `<td>${formatMoney(a)}</td>`).join('')}
+                        </tr>
+                        
+                        <tr><td colspan="7" style="text-align:left; color:#38BDF8; font-weight:800; padding-top:20px;">PASIVO Y CAPITAL</td></tr>
+                        <tr>
+                            <td>Pasivos Totales</td>
+                            <td>$0.00</td>
+                            ${pasivosTotales.map(p => `<td>${formatMoney(p)}</td>`).join('')}
+                        </tr>
+                        <tr>
+                            <td>Capital Social (Inversión)</td>
+                            <td>${formatMoney(capitalSocial)}</td>
+                            ${flujoEfectivo.map(() => `<td>${formatMoney(capitalSocial)}</td>`).join('')}
+                        </tr>
+                        <tr>
+                            <td>Utilidades Retenidas</td>
+                            <td>$0.00</td>
+                            ${utilidadesRetenidas.map(u => `<td>${formatMoney(u)}</td>`).join('')}
+                        </tr>
+                        <tr class="row-total">
+                            <td>TOTAL PASIVO Y CAPITAL</td>
+                            <td>${formatMoney(capitalSocial)}</td>
+                            ${capitalTotal.map(c => `<td>${formatMoney(c)}</td>`).join('')}
+                        </tr>
+                    </tbody>
+                </table>
+            </div>`;
+
+            container.innerHTML = htmlResultados + htmlFlujo + htmlBalance;
+        }
+    </script>
+</body>
+</html>
